@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>项目进度看板</title>
+
+<style>
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --primary: #0071e3;
+  --text: #1d1d1f;
+  --subtext: #86868b;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+               "Helvetica Neue", Helvetica, Arial;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  max-width: 420px;
+  margin: auto;
+  padding: 24px 16px 60px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.header h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.header p {
+  font-size: 14px;
+  color: var(--subtext);
+}
+
+/* KPI */
+.kpi {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.kpi .item {
+  flex: 1;
+  background: var(--card);
+  border-radius: 14px;
+  padding: 18px 10px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,.04);
+}
+
+.kpi .num {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.kpi .label {
+  font-size: 12px;
+  color: var(--subtext);
+}
+
+/* Timeline */
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.timeline {
+  position: relative;
+  padding-left: 16px;
+  border-left: 2px solid #e0e0e0;
+}
+
+.timeline-item {
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all .6s ease;
+}
+
+.timeline-item.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  border-radius: 50%;
+  position: absolute;
+  left: -21px;
+  top: 4px;
+}
+
+.timeline-content {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.04);
+}
+
+.project-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.project-meta {
+  font-size: 12px;
+  color: var(--subtext);
+  margin-top: 6px;
+}
+
+.tag {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 999px;
+}
+
+.tag.green { background: #e8f5e9; color: #2e7d32; }
+.tag.orange { background: #fff3e0; color: #ef6c00; }
+.tag.blue { background: #e3f2fd; color: #1565c0; }
+
+/* Progress */
+.progress {
+  margin-top: 8px;
+  height: 6px;
+  background: #eee;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--primary), #40a9ff);
+  transition: width 1s ease-out;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>项目进度总览</h1>
+    <p>截至 2026 年 6 月</p>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi">
+    <div class="item">
+      <div class="num" data-target="8">0</div>
+      <div class="label">总项目数</div>
+    </div>
+    <div class="item">
+      <div class="num" data-target="5">0</div>
+      <div class="label">已开工</div>
+    </div>
+    <div class="item">
+      <div class="num" data-target="6">0</div>
+      <div class="label">年内入驻</div>
+    </div>
+  </div>
+
+  <div class="section-title">项目时间轴</div>
+
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="project-name">A 大厦改造</div>
+        <div class="project-meta">签约：2026.03 · 开工：2026.05</div>
+        <div class="tag green">已入驻</div>
+        <div class="progress"><div class="progress-bar" data-width="90"></div></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="project-name">B 园区扩建</div>
+        <div class="project-meta">签约：2026.02 · 开工：2026.06</div>
+        <div class="tag orange">施工中</div>
+        <div class="progress"><div class="progress-bar" data-width="60"></div></div>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-content">
+        <div class="project-name">C 商业中心</div>
+        <div class="project-meta">签约：2026.04</div>
+        <div class="tag blue">筹备中</div>
+        <div class="progress"><div class="progress-bar" data-width="20"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* 滚动入场 */
+const items = document.querySelectorAll('.timeline-item');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+items.forEach(i => observer.observe(i));
+
+/* 数字递增 */
+document.querySelectorAll('.num').forEach(n => {
+  const target = +n.dataset.target;
+  let cur = 0;
+  const step = Math.ceil(target / 30);
+  const timer = setInterval(() => {
+    cur += step;
+    if (cur >= target) {
+      n.textContent = target;
+      clearInterval(timer);
+    } else {
+      n.textContent = cur;
+    }
+  }, 30);
+});
+
+/* 进度条动画 */
+document.querySelectorAll('.progress-bar').forEach(bar => {
+  setTimeout(() => {
+    bar.style.width = bar.dataset.width + '%';
+  }, 300);
+});
+</script>
+</body>
+</html>
